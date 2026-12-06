@@ -23,6 +23,9 @@ const calcPoints = (entry, current, isBuy) => {
   return Number(pts.toFixed(2));
 };
 
+// ── positions in the engine belong to many users; keep only the caller's ──
+const ownedBy = (userId) => (p) => String(p.userId) === String(userId);
+
 // =====================
 // EXECUTE STRATEGY
 // =====================
@@ -154,7 +157,7 @@ exports.exitAll = async (req, res) => {
 
     if (mode === "paper") {
       const filterType = req.query.strategyType;
-      let positions = tradingService.getPositions();
+      let positions = tradingService.getPositions().filter(ownedBy(req.user));
 
       // ── only exit positions of this strategy type ──
       if (filterType) {
@@ -372,7 +375,7 @@ exports.exitSingle = async (req, res) => {
     const mode = req.query.mode || "live";
 
     if (mode === "paper") {
-      const positions = tradingService.getPositions();
+      const positions = tradingService.getPositions().filter(ownedBy(req.user));
 
       for (const p of positions) {
         // skip already fully closed positions
@@ -541,7 +544,7 @@ exports.exitSingle = async (req, res) => {
 exports.getPaperPositions = async (req, res) => {
   try {
     const lastTickMap = getTickMap();
-    let positions = tradingService.getPositions();
+    let positions = tradingService.getPositions().filter(ownedBy(req.user));
 
     // ── filter by strategyType if provided ──
     const filterType = req.query.strategyType;

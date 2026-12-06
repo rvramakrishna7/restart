@@ -4,6 +4,7 @@ const { sendAlert } = require("../../services/notify");
 const Contact = require("../models/Contact");
 const User = require("../models/User");
 const auth = require("../middleware/auth");
+const { contactLimiter } = require("../middleware/rateLimits");
 
 // ── owner guard: reuses JWT auth, then checks email against OWNER_EMAIL ──
 async function ownerOnly(req, res, next) {
@@ -23,7 +24,7 @@ async function ownerOnly(req, res, next) {
 // POST /api/contact
 // body: { name, email, phone, message }
 // =====================
-router.post("/", async (req, res) => {
+router.post("/", contactLimiter, async (req, res) => {
   try {
     const { name, email, phone, message } = req.body || {};
 

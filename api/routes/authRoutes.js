@@ -4,10 +4,11 @@ const { signup, login } = require("../controllers/authController");
 const auth = require("../middleware/auth");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
+const { loginLimiter } = require("../middleware/rateLimits");
 
 // ── PUBLIC SIGNUP DISABLED — invite-only platform ──
 // router.post("/signup", signup);   // intentionally disabled
-router.post("/login", login);
+router.post("/login", loginLimiter, login);
 
 // =====================================================================
 // OWNER — create a new user (invite-only). Owner logs in, then calls this.
