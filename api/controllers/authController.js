@@ -67,14 +67,12 @@ exports.login = async (req, res) => {
 
     const user = await User.findOne({ email });
 
-    if (!user) {
-      return res.status(400).json({ msg: "User not found" });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
+    // Same answer for an unknown email and a wrong password,
+    // so the endpoint does not reveal which emails have accounts.
+    const isMatch = user ? await bcrypt.compare(password, user.password) : false;
 
     if (!isMatch) {
-      return res.status(400).json({ msg: "Invalid credentials" });
+      return res.status(400).json({ msg: "Invalid email or password" });
     }
 
     const token = jwt.sign(

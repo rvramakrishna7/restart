@@ -2,7 +2,16 @@ const positionManager = require("../../managers/positionManagerInstance");
 
 exports.getLivePositions = (req, res) => {
   try {
-    const positions = positionManager.getPositions();
+    // The engine holds every user's positions; return only the caller's,
+    // and never the Zerodha access token stored on each position.
+    const positions = positionManager
+      .getPositions()
+      .filter((p) => String(p.userId) === String(req.user))
+      .map((p) => {
+        const copy = typeof p.toObject === "function" ? p.toObject() : { ...p };
+        delete copy.token;
+        return copy;
+      });
 
     res.json({
       success: true,

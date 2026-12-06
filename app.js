@@ -1,5 +1,7 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
+const { FRONTEND_URL } = require("./config/env");
 
 const strategyRoutes = require("./api/routes/strategyRoutes");
 const userRoutes = require("./api/routes/userRoutes");
@@ -15,7 +17,11 @@ const app = express();
 // =====================
 // MIDDLEWARE
 // =====================
-app.use(cors());
+// Render sits behind one proxy; needed so rate limits key on the real client IP.
+app.set("trust proxy", 1);
+app.use(helmet());
+// Only the deployed frontend may call the API from a browser.
+app.use(cors({ origin: [FRONTEND_URL.replace(/\/+$/, "")] }));
 app.use(express.json());
 
 // =====================

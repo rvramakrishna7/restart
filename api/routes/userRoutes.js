@@ -22,7 +22,7 @@ router.get("/broker/zerodha/login", async (req, res) => {
     // sent to the beta page. This is enforced here so it can't be bypassed
     // by hitting the URL directly.
     const user = await User.findById(userId);
-    if (!user || user.email !== OWNER_EMAIL) {
+    if (!user || !OWNER_EMAIL || user.email !== OWNER_EMAIL) {
       return res.redirect(`${FRONTEND_URL}/broker-access`);
     }
 
