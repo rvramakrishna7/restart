@@ -4,7 +4,7 @@ const userSchema = new mongoose.Schema({
   name: String,
   email: { type: String, unique: true },
   password: String,
-  role: { type: String, enum: ["user", "owner"], default: "user" },
+  role: { type: String, enum: ["user", "owner", "demo"], default: "user" },
   isPaid: { type: Boolean, default: false },
 
   broker: {

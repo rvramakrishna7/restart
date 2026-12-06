@@ -3,6 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "../styles/product.css";
+import toast from "react-hot-toast";
+import { startDemo } from "../api/demo";
+
+const DEMO_VIDEO_ID = "0bvLObxneBU";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,6 +39,16 @@ const Product = () => {
   const handleIntroDone = useCallback(() => setIntroDone(true), []);
   const ctaRef = useRef(null);
   const navigate = useNavigate();
+  const [demoLoading, setDemoLoading] = useState(false);
+  const tryDemo = async () => {
+    try {
+      setDemoLoading(true);
+      await startDemo();
+    } catch (err) {
+      toast.error(err.response?.data?.msg || "Demo is unavailable right now");
+      setDemoLoading(false);
+    }
+  };
   const root = useRef(null);
 
   useEffect(() => {
@@ -237,11 +251,15 @@ const Product = () => {
         <nav className="rp-nav-links">
           <a href="#features">Features</a>
           <a href="#why">Why</a>
+          <a href="#demo">Video</a>
           <a onClick={() => navigate("/contact")} style={{ cursor: "pointer" }}>
             Contact
           </a>
-          <button className="rp-nav-cta" onClick={() => navigate("/start")}>
+          <button className="rp-nav-ghost" onClick={() => navigate("/start")}>
             Login
+          </button>
+          <button className="rp-nav-cta" onClick={tryDemo} disabled={demoLoading}>
+            {demoLoading ? "Opening…" : "Try live demo"}
           </button>
         </nav>
       </header>
@@ -272,6 +290,34 @@ const Product = () => {
             disciplined execution systems.
             <br /> No fear. No greed. No hesitation. Just execution.
           </p>
+          <div className="rp-hero-ctas">
+            <button className="rp-btn-primary" onClick={tryDemo} disabled={demoLoading}>
+              {demoLoading ? "Opening demo…" : "Try the live demo"}
+            </button>
+            <a className="rp-btn-ghost" href="#demo">
+              Watch it trade
+            </a>
+          </div>
+          <p className="rp-hero-note">
+            No sign-up. Read-only demo account with sample paper trades.
+          </p>
+        </div>
+      </section>
+
+      {/* ===== DEMO VIDEO ===== */}
+      <section className="rp-video-section" id="demo">
+        <div className="rp-section-head">
+          <span className="rp-eyebrow">See it in action</span>
+          <h2>Watch a strategy run live.</h2>
+        </div>
+        <div className="rp-video">
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}`}
+            title="Restart Options demo"
+            loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
         </div>
       </section>
 

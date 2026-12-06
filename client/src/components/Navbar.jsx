@@ -147,6 +147,8 @@ const Navbar = () => {
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userId");
+    localStorage.removeItem("email");
+    localStorage.removeItem("demo");
     navigate("/");
   };
 
@@ -177,6 +179,12 @@ const Navbar = () => {
 
   return (
     <div className="navbar">
+      {localStorage.getItem("demo") === "1" && (
+        <div className="demo-banner">
+          Demo mode: read-only account with sample paper trades. Trading and
+          broker actions are disabled.
+        </div>
+      )}
       {/* LEFT */}
       <div className="nav-left">
         <div className="logo" onClick={() => navigate("/dashboard")}>

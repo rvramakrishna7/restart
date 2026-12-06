@@ -2,6 +2,7 @@ import { useState,useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "../api/axios";
 import toast from "react-hot-toast";
+import { startDemo } from "../api/demo";
 import "../styles.css";
 
 const LandingPage = () => {
@@ -160,6 +161,14 @@ const LandingPage = () => {
               disabled={loading}
             >
               {loading ? "Logging in…" : "Log in"}
+            </button>
+            <button
+              className="secondary-btn"
+              onClick={() =>
+                startDemo().catch(() => toast.error("Demo is unavailable right now"))
+              }
+            >
+              Just exploring? Open the read-only demo
             </button>
 
             

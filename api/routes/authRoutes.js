@@ -4,11 +4,30 @@ const { signup, login } = require("../controllers/authController");
 const auth = require("../middleware/auth");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
-const { loginLimiter } = require("../middleware/rateLimits");
+const jwt = require("jsonwebtoken");
+const { JWT_SECRET } = require("../../config/env");
+const { loginLimiter, demoLimiter } = require("../middleware/rateLimits");
+const { ensureDemoUser, ensureDemoTrades } = require("../../services/demoService");
 
 // ── PUBLIC SIGNUP DISABLED — invite-only platform ──
 // router.post("/signup", signup);   // intentionally disabled
 router.post("/login", loginLimiter, login);
+
+// =====================================================================
+// PUBLIC — read-only demo session for visitors (no password).
+// The token carries demo: true, which api/middleware/auth.js uses to
+// reject every write request.
+// =====================================================================
+router.post("/demo", demoLimiter, async (req, res) => {
+  try {
+    const user = await ensureDemoUser();
+    await ensureDemoTrades(user._id);
+    const token = jwt.sign({ id: user._id, demo: true }, JWT_SECRET, { expiresIn: "2h" });
+    return res.json({ token, demo: true, user: { _id: user._id, email: user.email } });
+  } catch (err) {
+    return res.status(500).json({ msg: "Demo unavailable" });
+  }
+});
 
 // =====================================================================
 // OWNER — create a new user (invite-only). Owner logs in, then calls this.

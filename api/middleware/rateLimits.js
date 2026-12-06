@@ -27,4 +27,14 @@ const contactLimiter = rateLimit({
   message: { success: false, message: "Too many messages. Try again later." },
 });
 
-module.exports = { loginLimiter, contactLimiter };
+// Demo logins: 30 per IP per hour; each one issues a short-lived token.
+const demoLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+  keyGenerator: clientKey,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { msg: "Too many demo sessions. Try again later." },
+});
+
+module.exports = { loginLimiter, contactLimiter, demoLimiter };
