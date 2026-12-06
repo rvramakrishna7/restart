@@ -1,46 +1,16 @@
 require("dns").setDefaultResultOrder("ipv4first");
 const { MONGO_URI, PORT } = require("./config/env");
-const express = require("express");
 const http = require("http");
-const cors = require("cors");
 const mongoose = require("mongoose");
 
-const strategyRoutes = require("./api/routes/strategyRoutes");
-const userRoutes = require("./api/routes/userRoutes");
-const analyticsRoutes = require("./api/routes/analyticsRoutes");
-const authRoutes = require("./api/routes/authRoutes");
-const contactRoutes = require("./api/routes/contactRoutes");
-const adminRoutes = require("./api/routes/adminRoutes");
+const app = require("./app");
 const { initWebSocket } = require("./services/websocketService");
 const { initSocket } = require("./services/socketServer");
 
 const zerodhaService = require("./services/zerodhaService");
 
-const app = express();
 const server = http.createServer(app);
 
-// =====================
-// MIDDLEWARE
-// =====================
-app.use(cors());
-app.use(express.json());
-
-// =====================
-// HEALTH CHECK
-// =====================
-app.get("/", (req, res) => {
-  res.send("Options Engine Running");
-});
-
-// =====================
-// ROUTES
-// =====================
-app.use("/api/auth", authRoutes);
-app.use("/api/user", userRoutes);
-app.use("/api/strategy", strategyRoutes);
-app.use("/api/analytics", analyticsRoutes);
-app.use("/api/contact", contactRoutes);
-app.use("/api/admin", adminRoutes);
 initSocket(server);
 
 // =====================
