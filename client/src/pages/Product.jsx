@@ -269,9 +269,6 @@ const Product = () => {
           <button className="rp-nav-ghost" onClick={() => navigate("/start")}>
             Login
           </button>
-          <button className="rp-nav-cta" onClick={tryDemo} disabled={demoLoading}>
-            {demoLoading ? "Opening…" : "Try live demo"}
-          </button>
         </nav>
       </header>
 

@@ -127,19 +127,44 @@
 
 /* ===== BUTTONS ===== */
 .rp-btn-primary {
-  border: none;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   cursor: pointer;
   font-family: var(--body);
   font-weight: 500;
   font-size: 15px;
-  color: #fff;
-  padding: 11px 24px;
+  color: var(--blue-2);
+  padding: 11px 26px;
   border-radius: 980px;
+  border: 1.5px solid var(--blue-2);
+  background: transparent;
+  transition:
+    color 0.35s ease,
+    transform 0.15s ease;
+}
+.rp-btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--blue-2);
-  transition: background 0.2s;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rp-btn-primary:hover {
-  background: var(--blue-d);
+  color: #fff;
+}
+.rp-btn-primary:hover::before {
+  transform: scaleX(1);
+}
+.rp-btn-primary:active {
+  transform: scale(0.97);
+}
+.rp-btn-primary:focus-visible {
+  outline: 2px solid var(--blue-2);
+  outline-offset: 3px;
 }
 .rp-btn-lg {
   font-size: 16px;
