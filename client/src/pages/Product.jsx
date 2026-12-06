@@ -3,6 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "../styles/product.css";
+import toast from "react-hot-toast";
+import { startDemo } from "../api/demo";
+import VideoModal from "../components/VideoModal";
+
+
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,6 +40,17 @@ const Product = () => {
   const handleIntroDone = useCallback(() => setIntroDone(true), []);
   const ctaRef = useRef(null);
   const navigate = useNavigate();
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
+  const tryDemo = async () => {
+    try {
+      setDemoLoading(true);
+      await startDemo();
+    } catch (err) {
+      toast.error(err.response?.data?.msg || "Demo is unavailable right now");
+      setDemoLoading(false);
+    }
+  };
   const root = useRef(null);
 
   useEffect(() => {
@@ -226,6 +242,7 @@ const Product = () => {
 
   return (
     <div className="rp-page" ref={root}>
+      {videoOpen && <VideoModal onClose={() => setVideoOpen(false)} />}
       {/* ===== NAV ===== */}
       <header className="rp-nav">
         <div className="rp-logo" onClick={() => navigate("/")}>
@@ -237,10 +254,19 @@ const Product = () => {
         <nav className="rp-nav-links">
           <a href="#features">Features</a>
           <a href="#why">Why</a>
+          <a
+            href="#see-it-in-action"
+            onClick={(e) => {
+              e.preventDefault();
+              setVideoOpen(true);
+            }}
+          >
+            See it in action
+          </a>
           <a onClick={() => navigate("/contact")} style={{ cursor: "pointer" }}>
             Contact
           </a>
-          <button className="rp-nav-cta" onClick={() => navigate("/start")}>
+          <button className="rp-nav-ghost" onClick={() => navigate("/start")}>
             Login
           </button>
         </nav>
@@ -272,8 +298,17 @@ const Product = () => {
             disciplined execution systems.
             <br /> No fear. No greed. No hesitation. Just execution.
           </p>
+          <div className="rp-hero-ctas">
+            <button className="rp-btn-primary" onClick={tryDemo} disabled={demoLoading}>
+              {demoLoading ? "Opening demo…" : "Try the live demo"}
+            </button>
+            <button className="rp-btn-ghost" onClick={() => setVideoOpen(true)}>
+              See it in action ›
+            </button>
+          </div>
         </div>
       </section>
+
 
       {/* ===== PINNED SCROLL STORY ===== */}
       <section className="rp-stage" id="story">

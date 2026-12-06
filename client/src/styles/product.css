@@ -111,85 +111,78 @@
 }
 .rp-nav-cta {
   border: none;
-  background: linear-gradient(135deg, var(--blue), var(--blue-d));
-  color: white;
-  padding: 9px 20px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 13.5px;
+  background: var(--blue-2);
+  color: #fff;
+  padding: 7px 16px;
+  border-radius: 980px;
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
   font-family: var(--body);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-  transition: all 0.2s;
+  transition: background 0.2s;
 }
 .rp-nav-cta:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(59, 130, 246, 0.45);
+  background: var(--blue-d);
 }
 
 /* ===== BUTTONS ===== */
 .rp-btn-primary {
   position: relative;
   overflow: hidden;
-  border: none;
+  isolation: isolate;
   cursor: pointer;
   font-family: var(--body);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 15px;
-  color: white;
-  padding: 14px 30px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--blue), var(--blue-d));
-  box-shadow:
-    0 8px 24px rgba(59, 130, 246, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: var(--blue-2);
+  padding: 11px 26px;
+  border-radius: 980px;
+  border: 1.5px solid var(--blue-2);
+  background: transparent;
   transition:
-    transform 0.18s,
-    box-shadow 0.24s;
+    color 0.35s ease,
+    transform 0.15s ease;
 }
-.rp-btn-primary::after {
+.rp-btn-primary::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: -120%;
-  width: 55%;
-  height: 100%;
-  background: linear-gradient(
-    100deg,
-    transparent,
-    rgba(255, 255, 255, 0.45),
-    transparent
-  );
-  transform: skewX(-18deg);
-  transition: left 0.6s;
+  inset: 0;
+  z-index: -1;
+  background: var(--blue-2);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rp-btn-primary:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 36px rgba(59, 130, 246, 0.5);
+  color: #fff;
 }
-.rp-btn-primary:hover::after {
-  left: 130%;
+.rp-btn-primary:hover::before {
+  transform: scaleX(1);
+}
+.rp-btn-primary:active {
+  transform: scale(0.97);
+}
+.rp-btn-primary:focus-visible {
+  outline: 2px solid var(--blue-2);
+  outline-offset: 3px;
 }
 .rp-btn-lg {
   font-size: 16px;
-  padding: 17px 40px;
+  padding: 13px 30px;
 }
 .rp-btn-ghost {
   border: none;
   background: transparent;
   color: var(--blue-2);
   font-family: var(--body);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 15px;
   cursor: pointer;
-  padding: 14px 10px;
-  transition:
-    transform 0.2s,
-    color 0.2s;
+  padding: 11px 8px;
 }
 .rp-btn-ghost:hover {
-  transform: translateX(4px);
-  color: var(--blue-d);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ===== HERO ===== */
@@ -1253,5 +1246,61 @@
 @media (max-width: 480px) {
   .rp-fail-card {
     flex: 1 1 100%;
+  }
+}
+
+/* ===== DEMO ENTRY POINTS ===== */
+.rp-nav-ghost {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 6px;
+  font-weight: 500;
+  font-size: 13.5px;
+  cursor: pointer;
+  font-family: var(--body);
+  transition: color 0.2s;
+}
+.rp-nav-ghost:hover {
+  color: var(--text);
+}
+.rp-nav-cta:disabled,
+.rp-btn-primary:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.rp-hero-ctas {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.rp-hero-ctas .rp-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rp-hero-note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rp-nav-ghost,
+.rp-nav-cta {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .rp-nav-links {
+    gap: 8px;
+  }
+  .rp-nav .rp-logo-light {
+    display: none;
+  }
+  .rp-nav-ghost,
+  .rp-nav-cta {
+    padding: 8px 12px;
+    font-size: 13px;
   }
 }

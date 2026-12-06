@@ -91,6 +91,10 @@ router.get("/broker/zerodha/callback", async (req, res) => {
 // =====================
 router.get("/market-data", auth, async (req, res) => {
   try {
+    if (req.isDemo) {
+      const { demoSpot } = require("../../services/demoService");
+      return res.json({ success: true, data: { nifty: demoSpot("NIFTY"), banknifty: demoSpot("BANKNIFTY") } });
+    }
     const user = await User.findById(req.user);
 
     if (!user?.broker?.accessToken) {

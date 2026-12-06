@@ -14,6 +14,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import ModeToggle from "../components/ModeToggle";
+import { isDemo } from "../api/demo";
 
 // Friendly labels for the strategy codes stored on trades.
 const STRATEGY_LABELS = {
@@ -38,11 +39,19 @@ const KNOWN_STRATEGIES = [
 
 const prettyStrategy = (key) => STRATEGY_LABELS[key] || key;
 
+const daysAgo = (n) => {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().split("T")[0];
+};
+
 export default function Analytics() {
   const [summary, setSummary] = useState({});
   const [history, setHistory] = useState([]);
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  // Demo visitors land here first: open with the last 90 days already loaded.
+  const demo = isDemo();
+  const [fromDate, setFromDate] = useState(demo ? daysAgo(90) : "");
+  const [toDate, setToDate] = useState(demo ? daysAgo(0) : "");
   const [dailyPnl, setDailyPnl] = useState([]);
   const [strategyData, setStrategyData] = useState({});
   const [allStrategies, setAllStrategies] = useState([]);
@@ -50,7 +59,7 @@ export default function Analytics() {
   const [expanded, setExpanded] = useState(null);
   const [mode, setMode] = useState("paper");
 
-  const [hasApplied, setHasApplied] = useState(false);
+  const [hasApplied, setHasApplied] = useState(demo);
   const [slippage, setSlippage] = useState({ nifty: 1.5, banknifty: 2.5 });
   const [slippageSaving, setSlippageSaving] = useState(false);
 
@@ -61,6 +70,11 @@ export default function Analytics() {
         if (r.data.success) setSlippage(r.data.data);
       })
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (demo) fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const saveSlippage = async () => {

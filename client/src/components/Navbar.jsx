@@ -147,6 +147,8 @@ const Navbar = () => {
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userId");
+    localStorage.removeItem("email");
+    localStorage.removeItem("demo");
     navigate("/");
   };
 
@@ -176,6 +178,7 @@ const Navbar = () => {
   const bankChange = getChange(market.banknifty);
 
   return (
+    <>
     <div className="navbar">
       {/* LEFT */}
       <div className="nav-left">
@@ -219,7 +222,7 @@ const Navbar = () => {
 
       {/* RIGHT */}
       <div className="nav-right">
-        <span>{time}</span>
+        <span className="nav-time">{time}</span>
 
         <div className="broker-box">
           <span>Broker: {isConnected ? "Live" : "Off"}</span>
@@ -237,6 +240,13 @@ const Navbar = () => {
         </button>
       </div>
     </div>
+    {localStorage.getItem("demo") === "1" && (
+      <div className="demo-banner">
+        Demo mode: read-only account with sample paper trades. Trading and
+        broker actions are disabled.
+      </div>
+    )}
+    </>
   );
 };
 

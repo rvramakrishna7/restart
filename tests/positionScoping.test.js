@@ -122,3 +122,32 @@ describe("paper exit-single", () => {
     expect(a.st_legs[0].closed).toBe(true);
   });
 });
+
+describe("demo visitors", () => {
+  it("see simulated sample positions, never real ones", async () => {
+    const res = mockRes();
+    await controller.getPaperPositions({ user: "demoUser", isDemo: true, query: {} }, res);
+    const legs = res.json.mock.calls[0][0].data;
+    expect(legs.length).toBeGreaterThanOrEqual(8);
+    expect(JSON.stringify(legs)).not.toMatch(/ACE|BCE|SECRET|secret-zerodha/);
+    expect(legs.every((l) => l.status === "OPEN")).toBe(true);
+  });
+
+  it("see prices that move over time", async () => {
+    const { livePositions } = require("../services/demoService");
+    const a = livePositions(Date.UTC(2026, 11, 6, 6, 0, 0));
+    const b = livePositions(Date.UTC(2026, 11, 6, 6, 0, 9));
+    expect(a[0].st_legs[0].currentPrice).not.toBe(b[0].st_legs[0].currentPrice);
+  });
+});
+
+describe("engine events", () => {
+  it("only include the caller's positions", async () => {
+    mockMgr.positions[0].history = [{ type: "SHIFT_A", time: "2026-12-04T05:00:00Z" }];
+    mockMgr.positions[1].history = [{ type: "SHIFT_B", time: "2026-12-04T05:00:00Z" }];
+    const res = mockRes();
+    await controller.getEngineEvents({ user: "userA", query: {} }, res);
+    const types = res.json.mock.calls[0][0].data.map((e) => e.type);
+    expect(types).toEqual(["SHIFT_A"]);
+  });
+});
