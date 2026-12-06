@@ -306,7 +306,7 @@ const Product = () => {
               {demoLoading ? "Opening demo…" : "Try the live demo"}
             </button>
             <button className="rp-btn-ghost" onClick={() => setVideoOpen(true)}>
-              ▶ See it in action
+              See it in action ›
             </button>
           </div>
           <p className="rp-hero-note">

@@ -111,85 +111,53 @@
 }
 .rp-nav-cta {
   border: none;
-  background: linear-gradient(135deg, var(--blue), var(--blue-d));
-  color: white;
-  padding: 9px 20px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 13.5px;
+  background: var(--text);
+  color: #fff;
+  padding: 7px 16px;
+  border-radius: 980px;
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
   font-family: var(--body);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-  transition: all 0.2s;
+  transition: background 0.2s;
 }
 .rp-nav-cta:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(59, 130, 246, 0.45);
+  background: #1e293b;
 }
 
 /* ===== BUTTONS ===== */
 .rp-btn-primary {
-  position: relative;
-  overflow: hidden;
   border: none;
   cursor: pointer;
   font-family: var(--body);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 15px;
-  color: white;
-  padding: 14px 30px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--blue), var(--blue-d));
-  box-shadow:
-    0 8px 24px rgba(59, 130, 246, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition:
-    transform 0.18s,
-    box-shadow 0.24s;
-}
-.rp-btn-primary::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 55%;
-  height: 100%;
-  background: linear-gradient(
-    100deg,
-    transparent,
-    rgba(255, 255, 255, 0.45),
-    transparent
-  );
-  transform: skewX(-18deg);
-  transition: left 0.6s;
+  color: #fff;
+  padding: 11px 24px;
+  border-radius: 980px;
+  background: var(--text);
+  transition: background 0.2s;
 }
 .rp-btn-primary:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 36px rgba(59, 130, 246, 0.5);
-}
-.rp-btn-primary:hover::after {
-  left: 130%;
+  background: #1e293b;
 }
 .rp-btn-lg {
   font-size: 16px;
-  padding: 17px 40px;
+  padding: 13px 30px;
 }
 .rp-btn-ghost {
   border: none;
   background: transparent;
   color: var(--blue-2);
   font-family: var(--body);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 15px;
   cursor: pointer;
-  padding: 14px 10px;
-  transition:
-    transform 0.2s,
-    color 0.2s;
+  padding: 11px 8px;
 }
 .rp-btn-ghost:hover {
-  transform: translateX(4px);
-  color: var(--blue-d);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ===== HERO ===== */
@@ -1258,18 +1226,18 @@
 
 /* ===== DEMO ENTRY POINTS ===== */
 .rp-nav-ghost {
-  border: 1px solid var(--line, rgba(148, 163, 184, 0.35));
+  border: none;
   background: transparent;
-  color: var(--text);
-  padding: 8px 16px;
-  border-radius: 10px;
-  font-weight: 600;
+  color: var(--muted);
+  padding: 7px 6px;
+  font-weight: 500;
   font-size: 13.5px;
   cursor: pointer;
   font-family: var(--body);
+  transition: color 0.2s;
 }
 .rp-nav-ghost:hover {
-  border-color: var(--blue);
+  color: var(--text);
 }
 .rp-nav-cta:disabled,
 .rp-btn-primary:disabled {
@@ -1278,7 +1246,9 @@
 }
 .rp-hero-ctas {
   display: flex;
-  gap: 14px;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
   justify-content: center;
   flex-wrap: wrap;
 }
