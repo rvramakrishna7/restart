@@ -309,9 +309,6 @@ const Product = () => {
               See it in action ›
             </button>
           </div>
-          <p className="rp-hero-note">
-            No sign-up. Read-only demo account with sample paper trades.
-          </p>
         </div>
       </section>
 
