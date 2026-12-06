@@ -5,8 +5,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "../styles/product.css";
 import toast from "react-hot-toast";
 import { startDemo } from "../api/demo";
+import VideoModal from "../components/VideoModal";
 
-const DEMO_VIDEO_ID = "0bvLObxneBU";
+
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,6 +41,7 @@ const Product = () => {
   const ctaRef = useRef(null);
   const navigate = useNavigate();
   const [demoLoading, setDemoLoading] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
   const tryDemo = async () => {
     try {
       setDemoLoading(true);
@@ -240,6 +242,7 @@ const Product = () => {
 
   return (
     <div className="rp-page" ref={root}>
+      {videoOpen && <VideoModal onClose={() => setVideoOpen(false)} />}
       {/* ===== NAV ===== */}
       <header className="rp-nav">
         <div className="rp-logo" onClick={() => navigate("/")}>
@@ -251,7 +254,15 @@ const Product = () => {
         <nav className="rp-nav-links">
           <a href="#features">Features</a>
           <a href="#why">Why</a>
-          <a href="#demo">Video</a>
+          <a
+            href="#see-it-in-action"
+            onClick={(e) => {
+              e.preventDefault();
+              setVideoOpen(true);
+            }}
+          >
+            See it in action
+          </a>
           <a onClick={() => navigate("/contact")} style={{ cursor: "pointer" }}>
             Contact
           </a>
@@ -294,9 +305,9 @@ const Product = () => {
             <button className="rp-btn-primary" onClick={tryDemo} disabled={demoLoading}>
               {demoLoading ? "Opening demo…" : "Try the live demo"}
             </button>
-            <a className="rp-btn-ghost" href="#demo">
-              Watch it trade
-            </a>
+            <button className="rp-btn-ghost" onClick={() => setVideoOpen(true)}>
+              ▶ See it in action
+            </button>
           </div>
           <p className="rp-hero-note">
             No sign-up. Read-only demo account with sample paper trades.
@@ -304,22 +315,6 @@ const Product = () => {
         </div>
       </section>
 
-      {/* ===== DEMO VIDEO ===== */}
-      <section className="rp-video-section" id="demo">
-        <div className="rp-section-head">
-          <span className="rp-eyebrow">See it in action</span>
-          <h2>Watch a strategy run live.</h2>
-        </div>
-        <div className="rp-video">
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}`}
-            title="Restart Options demo"
-            loading="lazy"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        </div>
-      </section>
 
       {/* ===== PINNED SCROLL STORY ===== */}
       <section className="rp-stage" id="story">

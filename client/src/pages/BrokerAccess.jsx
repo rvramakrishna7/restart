@@ -1,11 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import "../styles.css";
+import { useState } from "react";
+import { isDemo } from "../api/demo";
+import VideoModal from "../components/VideoModal";
 
 // Email/CTA target for access requests 
 const ACCESS_EMAIL = "access@restartoptions.com";
 
 const BrokerAccess = () => {
   const navigate = useNavigate();
+  const demo = isDemo();
+  const [videoOpen, setVideoOpen] = useState(false);
 
   const requestAccess = () => {
     window.location.href =
@@ -15,6 +20,7 @@ const BrokerAccess = () => {
 
   return (
     <div className="ba-page">
+      {videoOpen && <VideoModal onClose={() => setVideoOpen(false)} />}
       <div className="ba-card">
         <div className="ba-badge">Private Beta · Invite Only</div>
 
@@ -31,11 +37,20 @@ const BrokerAccess = () => {
           Live automation is <span className="accent">invite</span> only
         </h1>
 
-        <p className="ba-lead">
-          Restart is a strategy-testing and trade-automation platform for
-          disciplined traders. Connecting a live broker is enabled for approved
-          accounts during our private beta — it isn't open to your account yet.
-        </p>
+        {demo ? (
+          <p className="ba-lead">
+            You're exploring the read-only demo. Live automation runs on
+            approved accounts connected to Zerodha, where every order is placed,
+            tracked and adjusted by the engine. Watch a recorded live session to
+            see it in action.
+          </p>
+        ) : (
+          <p className="ba-lead">
+            Restart is a strategy-testing and trade-automation platform for
+            disciplined traders. Connecting a live broker is enabled for approved
+            accounts during our private beta — it isn't open to your account yet.
+          </p>
+        )}
 
         <div className="ba-steps">
           <span className="ba-step">Backtest</span>
@@ -72,9 +87,18 @@ const BrokerAccess = () => {
         </div>
 
         <div className="ba-actions">
-          <button className="primary-btn" onClick={requestAccess}>
-            Request early access
-          </button>
+          {demo ? (
+            <button
+              className="primary-btn"
+              onClick={() => setVideoOpen(true)}
+            >
+              Watch live trading
+            </button>
+          ) : (
+            <button className="primary-btn" onClick={requestAccess}>
+              Request early access
+            </button>
+          )}
           <button className="secondary-btn" onClick={() => navigate("/dashboard")}>
             Back to dashboard
           </button>

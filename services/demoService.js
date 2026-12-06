@@ -144,4 +144,80 @@ async function ensureDemoTrades(userId) {
   return seeding;
 }
 
-module.exports = { DEMO_EMAIL, buildSampleTrades, ensureDemoUser, ensureDemoTrades };
+// ── Simulated live market for demo visitors ──
+// Prices are a pure function of time, so every poll moves them a little and
+// every visitor sees the same numbers. Nothing here touches the real engine,
+// the broker or the tick feed. Instrument tokens are far outside Zerodha's
+// range so they never match a real tick.
+const DEMO_TOKEN_BASE = 990000000;
+
+function demoSpot(index, now = Date.now()) {
+  const t = now / 1000;
+  const base = index === "BANKNIFTY" ? 52480 : 24215;
+  const amp = index === "BANKNIFTY" ? 160 : 55;
+  const wave = Math.sin(t / 540) * amp + Math.sin(t / 97) * amp * 0.35 + Math.sin(t / 23) * amp * 0.12;
+  const step = index === "BANKNIFTY" ? 0.05 : 0.05;
+  return Math.round((base + wave) / step) * step;
+}
+
+// rough option price: intrinsic + time value that shrinks away from the strike
+function demoPremium(index, strike, type, spot) {
+  const width = index === "BANKNIFTY" ? 900 : 320;
+  const atmValue = index === "BANKNIFTY" ? 290 : 118;
+  const intrinsic = type === "CE" ? Math.max(0, spot - strike) : Math.max(0, strike - spot);
+  const timeValue = atmValue * Math.exp(-(((spot - strike) / width) ** 2));
+  return Math.max(0.5, Math.round((intrinsic + timeValue) * 20) / 20);
+}
+
+function todayIst(now, h, m) {
+  const d = new Date(now + 330 * 60000);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m) - 330 * 60000);
+}
+
+function livePositions(now = Date.now()) {
+  const nifty = demoSpot("NIFTY", now);
+  const expiry = new Date(now + 4 * 86400000).toISOString().split("T")[0];
+  const sym = (strike, type) => `NIFTY${expiry.slice(2, 4)}${MONTHS[Number(expiry.slice(5, 7)) - 1]}${strike}${type}`;
+  // Entry prices are what the same model gave at an earlier spot, plus a
+  // little premium the sold legs have since lost, so P&L moves around a
+  // small profit as the simulated market drifts.
+  const ENTRY_SPOT = 24190;
+  const at = (strike, type, spot = ENTRY_SPOT) => demoPremium("NIFTY", strike, type, spot);
+  const r = (x) => Math.round(x * 20) / 20;
+  const leg = (strike, type, entry, n, extra = {}) => ({
+    symbol: sym(strike, type), strike, type, token: DEMO_TOKEN_BASE + n, entryPremium: r(entry),
+    currentPrice: demoPremium("NIFTY", strike, type, nifty), openedAt: todayIst(now, 9, 20).toISOString(), ...extra,
+  });
+  const qty = 65;
+  const entry = todayIst(now, 9, 20);
+
+  const straddle = {
+    userId: "demo", strategyType: "INTRADAY_STRADDLE", index: "NIFTY", expiry, mode: "paper",
+    lots: 1, lotSize: qty, quantity: qty, isClosed: false, entryTime: entry.getTime(),
+    st_legs: [leg(24200, "CE", at(24200, "CE") * 1.08, 1), leg(24200, "PE", at(24200, "PE") * 1.08, 2)],
+    history: [],
+  };
+  const ironFly = {
+    userId: "demo", strategyType: "IRON_FLY", index: "NIFTY", expiry, mode: "paper",
+    lots: 1, lotSize: qty, quantity: qty, isClosed: false, entryTime: entry.getTime(),
+    if_ceSell: leg(24200, "CE", at(24200, "CE") * 1.1, 3), if_peSell: leg(24200, "PE", at(24200, "PE") * 1.1, 4),
+    if_ceBuy: leg(24400, "CE", at(24400, "CE") * 0.97, 5, { isBuy: true }),
+    if_peBuy: leg(24000, "PE", at(24000, "PE") * 0.97, 6, { isBuy: true }),
+    history: [],
+  };
+  const buyStrike = 24150, sellStrike = 24300;
+  const spread = {
+    userId: "demo", strategyType: "DEBIT_SPREAD", index: "NIFTY", expiry, mode: "paper",
+    lots: 1, quantity: qty, buyQty: qty, sellQty: qty, isClosed: false,
+    entryTime: todayIst(now - 86400000, 14, 5).getTime(),
+    buyStrike, sellStrike, buySymbol: sym(buyStrike, "CE"), sellSymbol: sym(sellStrike, "CE"),
+    buyToken: DEMO_TOKEN_BASE + 7, sellToken: DEMO_TOKEN_BASE + 8,
+    buyAvgPrice: r(at(buyStrike, "CE", 24120)), sellAvgPrice: r(at(sellStrike, "CE", 24120)),
+    currentBuyPrice: demoPremium("NIFTY", buyStrike, "CE", nifty),
+    currentSellPrice: demoPremium("NIFTY", sellStrike, "CE", nifty),
+    history: [],
+  };
+  return [straddle, ironFly, spread];
+}
+
+module.exports = { DEMO_EMAIL, buildSampleTrades, ensureDemoUser, ensureDemoTrades, demoSpot, livePositions };

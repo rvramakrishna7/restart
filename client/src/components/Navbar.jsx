@@ -178,13 +178,8 @@ const Navbar = () => {
   const bankChange = getChange(market.banknifty);
 
   return (
+    <>
     <div className="navbar">
-      {localStorage.getItem("demo") === "1" && (
-        <div className="demo-banner">
-          Demo mode: read-only account with sample paper trades. Trading and
-          broker actions are disabled.
-        </div>
-      )}
       {/* LEFT */}
       <div className="nav-left">
         <div className="logo" onClick={() => navigate("/dashboard")}>
@@ -227,7 +222,7 @@ const Navbar = () => {
 
       {/* RIGHT */}
       <div className="nav-right">
-        <span>{time}</span>
+        <span className="nav-time">{time}</span>
 
         <div className="broker-box">
           <span>Broker: {isConnected ? "Live" : "Off"}</span>
@@ -245,6 +240,13 @@ const Navbar = () => {
         </button>
       </div>
     </div>
+    {localStorage.getItem("demo") === "1" && (
+      <div className="demo-banner">
+        Demo mode: read-only account with sample paper trades. Trading and
+        broker actions are disabled.
+      </div>
+    )}
+    </>
   );
 };
 

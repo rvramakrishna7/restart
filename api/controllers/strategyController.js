@@ -25,6 +25,10 @@ const calcPoints = (entry, current, isBuy) => {
 
 // ── positions in the engine belong to many users; keep only the caller's ──
 const ownedBy = (userId) => (p) => String(p.userId) === String(userId);
+// Demo visitors get simulated sample positions; nobody sees another user's.
+const { livePositions: demoLivePositions } = require("../../services/demoService");
+const positionsFor = (req) =>
+  req.isDemo ? demoLivePositions() : tradingService.getPositions().filter(ownedBy(req.user));
 
 // =====================
 // EXECUTE STRATEGY
@@ -237,7 +241,7 @@ const EVENT_LABELS = {
 
 exports.getEngineEvents = async (req, res) => {
   try {
-    const positions = tradingService.getPositions();
+    const positions = positionsFor(req);
     const events = [];
 
     for (const p of positions) {
@@ -544,7 +548,7 @@ exports.exitSingle = async (req, res) => {
 exports.getPaperPositions = async (req, res) => {
   try {
     const lastTickMap = getTickMap();
-    let positions = tradingService.getPositions().filter(ownedBy(req.user));
+    let positions = positionsFor(req);
 
     // ── filter by strategyType if provided ──
     const filterType = req.query.strategyType;
