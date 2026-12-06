@@ -4,16 +4,7 @@ const { signup, login } = require("../controllers/authController");
 const auth = require("../middleware/auth");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
-const rateLimit = require("express-rate-limit");
-
-// 10 login attempts per IP per 15 minutes, against password guessing.
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message: { msg: "Too many login attempts. Try again later." },
-});
+const { loginLimiter } = require("../middleware/rateLimits");
 
 // ── PUBLIC SIGNUP DISABLED — invite-only platform ──
 // router.post("/signup", signup);   // intentionally disabled

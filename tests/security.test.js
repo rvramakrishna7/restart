@@ -32,9 +32,20 @@ afterAll((done) => {
 const login = (body, ip) =>
   fetch(`${base}/api/auth/login`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Forwarded-For": ip },
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip },
     body: JSON.stringify(body),
   });
+
+describe("login rate limit and the owner", () => {
+  it("does not count successful logins", async () => {
+    const hash = await bcrypt.hash("pw", 4);
+    User.findOne.mockResolvedValue({ _id: "owner", email: "o@x.com", password: hash });
+    for (let i = 0; i < 15; i++) {
+      const res = await login({ email: "o@x.com", password: "pw" }, "10.0.0.9");
+      expect(res.status).toBe(200);
+    }
+  });
+});
 
 describe("security headers", () => {
   it("sets helmet headers", async () => {

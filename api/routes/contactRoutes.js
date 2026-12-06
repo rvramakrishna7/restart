@@ -4,16 +4,7 @@ const { sendAlert } = require("../../services/notify");
 const Contact = require("../models/Contact");
 const User = require("../models/User");
 const auth = require("../middleware/auth");
-const rateLimit = require("express-rate-limit");
-
-// Public form: 5 submissions per IP per hour, against spam.
-const contactLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  limit: 5,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message: { success: false, message: "Too many messages. Try again later." },
-});
+const { contactLimiter } = require("../middleware/rateLimits");
 
 // ── owner guard: reuses JWT auth, then checks email against OWNER_EMAIL ──
 async function ownerOnly(req, res, next) {

@@ -17,7 +17,8 @@ const app = express();
 // =====================
 // MIDDLEWARE
 // =====================
-// Render sits behind one proxy; needed so rate limits key on the real client IP.
+// Behind Render's proxy. Rate limits key on CF-Connecting-IP and use req.ip
+// only as a fallback (see api/middleware/rateLimits.js).
 app.set("trust proxy", 1);
 app.use(helmet());
 // Only the deployed frontend may call the API from a browser.
