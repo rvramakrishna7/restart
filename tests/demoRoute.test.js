@@ -20,7 +20,9 @@ beforeAll((done) => {
     done();
   });
 });
-afterAll((done) => server.close(done));
+afterAll((done) => {
+  server.close(done);
+});
 
 describe("POST /api/auth/demo", () => {
   it("returns a short-lived read-only token for the demo user", async () => {
